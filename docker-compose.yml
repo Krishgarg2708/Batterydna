@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: batterydna
+      POSTGRES_USER: batterydna
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-batterydna-dev}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U batterydna"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+
+  backend:
+    build: ./backend
+    environment:
+      BATTERYDNA_DATABASE_URL: postgresql+psycopg2://batterydna:${POSTGRES_PASSWORD:-batterydna-dev}@db:5432/batterydna
+      BATTERYDNA_JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      BATTERYDNA_SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      BATTERYDNA_CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
