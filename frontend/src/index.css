@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --color-midnight: #0a1628;
+  --color-charcoal: #141e30;
+  --color-panel: #1a2740;
+  --color-cyan-accent: #22d3ee;
+  --color-teal-accent: #2dd4bf;
+  --color-healthy: #34d399;
+  --color-warn: #fbbf24;
+  --color-critical: #f87171;
+  --color-muted: #8ba3c7;
+}
+
+html, body { background: #0a1628; color: #e8eef8; }
+body { font-family: Inter, system-ui, -apple-system, sans-serif; }
+::selection { background: #22d3ee44; }
+
+.card {
+  @apply bg-panel/80 border border-white/5 rounded-xl p-5 shadow-lg shadow-black/20;
+}
+.kpi-value { @apply text-2xl font-semibold tracking-tight; }
+.kpi-label { @apply text-xs uppercase tracking-wider text-muted; }
